@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      POSTGRES_DB: trialdb
+      POSTGRES_USER: trialuser
+      POSTGRES_PASSWORD: trialpass
+
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: trialdb
+      POSTGRES_USER: trialuser
+      POSTGRES_PASSWORD: trialpass
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  db_data:
